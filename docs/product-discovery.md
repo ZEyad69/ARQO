@@ -1,6 +1,6 @@
 # Product Discovery Notes
 
-Status: in progress (Phase 0, Part B).
+Status: paused (user interviews skipped by founder decision).
 
 ## Decisions
 
@@ -11,6 +11,39 @@ Status: in progress (Phase 0, Part B).
 - **Candidate differentiators (to be validated with real users):**
   1. Impact range: how much a KPI changes depending on how data issues are handled.
   2. Arabic-aware cleaning (character normalization, name matching).
+- **Primary user (MVP): data analysts** working with CSV/Excel files.
+  Assumption (unvalidated): this segment has the more reliable demand.
+- **Small business owners: can use ARQO, but are not the design target.**
+  No dedicated interface in the MVP. Every result includes a plain-language
+  summary, so a simplified experience can be added later if demand appears.
+- **Deployment (MVP):** local, single-user. Authentication and cloud hosting are
+  deferred to the end of the roadmap; they become mandatory before any
+  multi-user or hosted deployment. `owner_id` is designed from the start.
+- **Release order:** MVP-1 is one file with the full quality-to-export journey.
+  MVP-2 adds joins between files (user-chosen keys, with a join report and
+  fan-out check). MVP-3 adds scenarios with user-defined formulas and
+  assumptions. Prediction and causal estimation come later.
+- **Metric definition (MVP-1):** a column plus an aggregation (SUM, COUNT, AVG).
+  A simple expression between columns (e.g. price x quantity) is added if time
+  allows, validated before use.
+- **Evidence for every finding:** each quality issue carries the rule, affected
+  rows, count, percentage and a sample. The quality score is secondary, with a
+  documented formula. The quality engine therefore returns row-level results,
+  not only aggregates.
+- **Business impact layers:** (A) exact accounting with no assumptions,
+  (B) a range under explicit, stated rules, (C) what cannot be determined from
+  the file. Only issues that affect the chosen metric are shown.
+- **Decision simulation:** user-defined data links, metric definitions and
+  assumptions (driver-based model). Results are labeled either "calculated
+  from your assumptions" or "estimated from your data" (never as predictions
+  guaranteed to happen). Estimating relationships from history comes later.
+- **Weak-evidence policy:** when the data cannot support a reliable causal
+  estimate, ARQO shows both the user-assumed value and the data-estimated range,
+  with an explicit evidence-quality label and the reason. The label comes from
+  documented, testable criteria. A weak estimate is never shown as a single
+  headline number. If data is insufficient, only the user assumption is used.
+- **Causal methods (later phase):** start with a simple baseline; evaluate DML
+  against it; Causal Forest and Uplift only if data and demand justify them.
 
 ## Evidence gathered so far
 
@@ -22,11 +55,15 @@ Status: in progress (Phase 0, Part B).
 
 ## Not yet verified
 
+- User interviews were skipped by founder decision. All problem and feature
+  assumptions remain unvalidated until a prototype can be shown to real users.
 - Whether any existing tool already quantifies KPI impact for non-engineers.
 - Whether open-source tools handle Arabic names and text well.
 - Whether target users actually feel these problems.
 
 ## Next
 
-- Interview 5-8 people (analysts, small business owners, engineers).
-- Record answers privately, not in this repository.
+- Finish and approve `docs/requirements.md` (MVP-1).
+- Phase 1: system architecture, then backend and frontend foundation.
+- Show a working prototype to real users as soon as one exists.
+- Record any user feedback privately, not in this repository.
