@@ -109,3 +109,39 @@ For the chosen metric, show three layers:
 - User-defined expressions can be incorrect; the expression is always shown
   next to the result.
 - All priorities are unvalidated with real users.
+
+## 7. Success criteria (MVP-1)
+
+All criteria are checked on **synthetic reference files** whose correct results
+are known in advance (issues are injected by us). Real-world performance is
+reported separately and never claimed as perfect.
+
+### SC-1 Detection correctness
+- On each reference file, the quality engine reports **every injected confirmed
+  issue**, and flags **no clean row** as confirmed.
+- For suspected issues (statistical suspicion), we measure and report false
+  positives and false negatives on the reference files. Numeric thresholds are
+  set after the first measurement, not before.
+- *Check:* automated test comparing engine output to the injection list.
+
+### SC-2 Original file integrity
+- After any sequence of operations (including undo and export), the content hash
+  of the original file is unchanged.
+- No operation changes data before reaching the status "approved".
+- Allowed violations: **zero**.
+- *Check:* automated test that compares the hash before and after.
+
+### SC-3 Business impact correctness
+- Layer A (exact accounting) and Layer B (range under stated rules) match
+  **hand-calculated values** on reference files.
+- Layer C items (not determinable) are listed and never replaced by a single
+  best-guess number.
+- *Check:* tests with values calculated by hand before the code is written.
+
+### Covered elsewhere, not headline criteria
+- Reproducibility: replaying the operation log on the original gives an identical
+  cleaned file (FR-7, FR-8).
+
+### Not yet measured
+- Ease of use (time for a new analyst to reach the quality report). To be
+  measured with real users once a prototype exists. No number is claimed now.
