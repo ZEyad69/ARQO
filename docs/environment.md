@@ -21,7 +21,10 @@ Versions below were verified by running the tool on the development machine
 - **Repository visibility:** private for now; it will be reviewed (full Git history) before any change to public.
 - **Default branch:** `main`.
 - **Python:** 3.14.7 for ARQO, in an isolated virtual environment (3.15.0 is also installed and left unchanged).
-
+- **Docker Desktop:** starts automatically with Windows.
+- **Not yet verified:** uv with Python 3.14.7 (a virtual environment has not been
+  created), and running PostgreSQL in Docker (only `hello-world` was tested).
+  Both are the first tasks of Phase 1.
 ## Rules
 
 - Real datasets, secrets and `.env` files must never be committed.

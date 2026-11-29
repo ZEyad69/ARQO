@@ -44,7 +44,10 @@ Status: paused (user interviews skipped by founder decision).
   headline number. If data is insufficient, only the user assumption is used.
 - **Causal methods (later phase):** start with a simple baseline; evaluate DML
   against it; Causal Forest and Uplift only if data and demand justify them.
-
+- **Value proposition (hypothesis):** ARQO helps data analysts working with CSV
+  and Excel files see which data problems affect the number they are about to
+  report, and by how much, before they clean anything, instead of relying on a
+  single quality score or guesswork.
 ## Evidence gathered so far
 
 - Vendor surveys list source changes, inconsistent formats and missing data
@@ -60,7 +63,19 @@ Status: paused (user interviews skipped by founder decision).
 - Whether any existing tool already quantifies KPI impact for non-engineers.
 - Whether open-source tools handle Arabic names and text well.
 - Whether target users actually feel these problems.
+## Validation plan (interview alternative)
 
+Interviews were skipped. These lower-friction methods replace them in part.
+None of them proves demand or willingness to pay.
+
+1. **Public community listening** (now): read existing public complaints about
+   messy data and wrong reports. Notes kept privately. Signal: recurring themes.
+2. **Public messy datasets** (Phase 1-2): test whether quality issues change key
+   numbers materially. Shares its checks with success criterion SC-3.
+3. **Prototype feedback** (when a prototype exists): show it to about three
+   analysts and record reactions.
+
+Not planned yet: a landing page, since interest is not payment.
 ## Next
 
 - Finish and approve `docs/requirements.md` (MVP-1).
