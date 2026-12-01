@@ -24,6 +24,10 @@ Versions below were verified by running the tool on the development machine
 - **Python:** 3.14.7 for ARQO, in an isolated virtual environment (3.15.0 is also installed and left unchanged).
 - **Docker Desktop:** starts automatically with Windows.
 - **Database runtime (development):** PostgreSQL in Docker. See `database.md`.
+- **Compose file:** `compose.yaml` at the repository root. Named volume, port bound
+  to 127.0.0.1 only, password read from the git-ignored `.env`
+  (`.env.example` is committed). PostgreSQL 18 mounts its volume at
+  `/var/lib/postgresql` (changed from `/var/lib/postgresql/data` in earlier versions).
 
 ## Verification status
 
@@ -31,14 +35,17 @@ Versions below were verified by running the tool on the development machine
 - 2026-11-29: uv 0.13.10 with Python 3.14.7 creates an isolated environment and
   installs pandas 3.1.1 and numpy 2.5.5, which import and run (tested in a
   temporary folder outside the repository).
-- 2026-12-01: a PostgreSQL 18.7 container started from the official
-  `postgres:18` image, published port 127.0.0.1:55432, logged that it was ready
-  to accept connections, and answered a `SELECT version()` query run with `psql`
-  inside the container.
+- 2026-12-01: PostgreSQL 18.7 (official `postgres:18` image) runs from
+  `compose.yaml`, reports healthy, and publishes 127.0.0.1:55432 (a TCP
+  connection to the port succeeds).
+- 2026-12-01: data written to the database survives `docker compose down` and
+  `docker compose up` (volume persistence). Not tested: Windows or Docker Desktop
+  restart.
 
 **Not yet verified**
-- A connection to PostgreSQL through the published port from outside the
-  container (for example from Python).
+- A password-authenticated connection through the published port from outside the
+  container (for example from Python). The `psql` checks so far ran inside the
+  container and may not exercise password authentication.
 - FastAPI, SQLAlchemy, Alembic, Pydantic and pyarrow with Python 3.14.7.
 
 ## Rules
