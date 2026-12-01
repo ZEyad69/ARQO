@@ -16,6 +16,9 @@ Versions below were verified by running the tool on the development machine
 | Docker Compose | v5.7.1 |
 | PostgreSQL (Docker image `postgres:18`) | 18.7 (verified 2026-12-01) |
 
+Python library versions are not listed here. They are pinned by `uv.lock` once
+the backend project is initialized.
+
 ## Decisions
 
 - **Repository layout:** a single monorepo at `C:\dev\arqo`.
@@ -33,20 +36,24 @@ Versions below were verified by running the tool on the development machine
 
 **Verified**
 - 2026-11-29: uv 0.13.10 with Python 3.14.7 creates an isolated environment and
-  installs pandas 3.1.1 and numpy 2.5.5, which import and run (tested in a
-  temporary folder outside the repository).
-- 2026-12-01: PostgreSQL 18.7 (official `postgres:18` image) runs from
-  `compose.yaml`, reports healthy, and publishes 127.0.0.1:55432 (a TCP
-  connection to the port succeeds).
+  installs pandas and numpy, which import and run (tested in a temporary folder
+  outside the repository).
+- 2026-12-01: PostgreSQL 18.7 runs from `compose.yaml`, reports healthy, and
+  publishes 127.0.0.1:55432.
 - 2026-12-01: data written to the database survives `docker compose down` and
   `docker compose up` (volume persistence). Not tested: Windows or Docker Desktop
   restart.
+- 2026-12-01 (temporary folder, outside the repository): FastAPI, Pydantic,
+  SQLAlchemy, Alembic, psycopg, pandas and pyarrow install and import on
+  Python 3.14.7. From Python, a connection through 127.0.0.1:55432 with the
+  correct password succeeds, and a connection with a wrong password is rejected.
+  A pyarrow Parquet write and read of a small integer column returns equal data.
 
 **Not yet verified**
-- A password-authenticated connection through the published port from outside the
-  container (for example from Python). The `psql` checks so far ran inside the
-  container and may not exercise password authentication.
-- FastAPI, SQLAlchemy, Alembic, Pydantic and pyarrow with Python 3.14.7.
+- FastAPI and Alembic were imported but not exercised (no running app, no
+  migration run). pytest was installed but not run.
+- Parquet behavior with large files, missing values and Arabic text.
+- Persistence after a Windows or Docker Desktop restart.
 
 ## Rules
 
