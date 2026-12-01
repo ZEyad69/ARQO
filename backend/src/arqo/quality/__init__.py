@@ -1,0 +1,1 @@
+"""Data quality engine: pure logic, no web framework or database imports."""

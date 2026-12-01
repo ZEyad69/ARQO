@@ -74,3 +74,59 @@ import or call the quality engine's internals.
 3. Engines return row-level results, not only aggregates.
 4. The original file is never modified by any module.
 5. Every engine function is covered by tests with known expected results.
+
+## Decision: synchronous SQLAlchemy (provisional)
+
+**Choice.** Synchronous SQLAlchemy and plain `def` FastAPI routes for MVP-1.
+
+**Reasoning (AI proposal, approved provisionally by founder).** The main workload is CPU-bound
+pandas processing, which gains nothing from `await`. Synchronous code is simpler
+to test. FastAPI allows mixing, so `async def` can still be used later for
+network-bound work such as an AI provider.
+
+**Known weaknesses.** Threads share Python's GIL, so a heavy job may slow other
+requests; not measured. More importantly, long quality runs should not execute
+inside an HTTP request at all. How long jobs run (background task, progress,
+cancellation) is an open decision.
+
+**Revisit when.** A small benchmark shows a heavy pandas route degrades a light
+route running in parallel, or when multi-user or hosted deployment is planned.
+
+## Decision: backend code layout (by engine)
+
+**Choice.** Packages by engine under `backend/src/arqo/` (ingestion, quality,
+impact, cleaning, reporting), plus adapter packages `api` and `db`. Engines never
+import adapters or web/database libraries; adapters call engines.
+
+**Reasoning (founder).** Most suitable now, and it can evolve later.
+
+**Evaluation.** The "evolve later" claim holds only if the boundary holds, which
+is why an automated boundary test (`backend/tests/test_architecture.py`) was added
+first. Not verified by measurement: how costly a later move to a stricter
+core/adapters layout would be.
+
+**Alternatives considered.** By technical layer (engines tangled in one services
+package); strict core/adapters (more abstraction than MVP-1 needs).
+
+**Known weaknesses.** The boundary is enforced by a test on import names, not by
+the platform. It does not catch dynamic imports.
+
+**Revisit when.** A second adapter is needed (for example a command-line
+interface or another storage backend), or boundary violations keep recurring.
+
+## Decision: synchronous SQLAlchemy (provisional)
+
+**Choice.** Synchronous SQLAlchemy and plain `def` FastAPI routes for MVP-1.
+
+**Reasoning (AI proposal, approved provisionally by founder).** The main workload
+is CPU-bound pandas processing, which gains nothing from `await`. Synchronous
+code is simpler to test. FastAPI allows mixing, so `async def` can still be used
+later for network-bound work such as an AI provider.
+
+**Known weaknesses.** Threads share Python's GIL, so a heavy job may slow other
+requests; not measured. More importantly, long quality runs should not execute
+inside an HTTP request at all. How long jobs run (background task, progress,
+cancellation) is an open decision.
+
+**Revisit when.** A small benchmark shows a heavy pandas route degrades a light
+route running in parallel, or when multi-user or hosted deployment is planned.
