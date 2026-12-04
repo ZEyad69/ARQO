@@ -1,7 +1,7 @@
 # Database design (initial draft, Phase 0)
 
-Status: draft for founder review. Two decisions below are hypotheses that still
-need evaluation (see their review status).
+Status: draft for founder review. Decisions 2 and 3 are hypotheses that still need
+benchmarking (see their review status).
 
 ## Decision 1: database runtime (development)
 
@@ -25,7 +25,8 @@ analysts can install it at work is unknown.
 separate decision, not yet made.
 
 **Mitigation.** Database access sits behind a small repository layer, which lowers
-(but does not remove) the cost of switching.
+(but does not remove) the cost of switching. Decision 3 uses JSONB, a
+PostgreSQL-specific type, which raises that cost; accepted for MVP-1.
 
 **Revisit when.** A prototype is shown to analysts: ask whether they can install
 Docker Desktop on their work machine. Also revisit if license terms change.
@@ -43,7 +44,7 @@ millions of rows, so one finding can touch very large row sets.
   explanation, a sample of up to 100 rows, plus the path and checksum of an
   evidence file.
 - The full list of affected `row_id` values is stored in a side Parquet file.
-- Each quality run records the rules version and the original file hash.
+- Each quality run records the rules version and the committed snapshot hash.
 
 **Alternatives considered.**
 - All row ids in a PostgreSQL table: simple queries, but very large and slow to write.
@@ -57,21 +58,51 @@ millions of rows, so one finding can touch very large row sets.
 - Write order: evidence file and checksum first, then the database record.
   Orphan files are cleaned up.
 - Not measured yet: query and write performance on large files.
-- Not verified yet: that pyarrow (Parquet) works with Python 3.14.7.
+- Not verified yet: that pyarrow (Parquet) works for large files, missing values
+  and Arabic text. A small integer column round trip was verified.
 
 **Review status.** Proposed by the AI assistant before the accountability
 framework was adopted. Not yet evaluated by the founder. To be benchmarked on a
 large synthetic file in Phase 1 before it is treated as settled.
 
-**Row identity.** A stable `row_id` is assigned at import and kept in every
-derived dataset. Operations and evidence refer to `row_id`, never to row position
-or to a business key.
+**Row identity.** A stable `row_id` is assigned at commit (1..n in display order)
+and kept in every derived dataset. Operations and evidence refer to `row_id`,
+never to row position or to a business key.
+
+## Decision 3: where drafts are stored (approved 2026-12-04)
+
+**Context.** Paste and direct entry create editable drafts that must be saved and
+resumed. Committed row data lives in snapshot files, not in PostgreSQL.
+
+**Choice.** One JSONB document per draft in PostgreSQL (column definitions plus
+rows), with a revision counter and explicit size limits. Limits (rows, columns,
+cell length, draft size, autosave delay) are set by measurement before the grid is
+built. Committed data stays in snapshot files.
+
+**Alternatives considered.**
+- A draft file on disk: no JSON type dependency, but adds a second file lifecycle.
+- Row-level draft tables: cheaper partial updates, more complex to build.
+
+**Known weaknesses.**
+- Each autosave rewrites the whole document. Not measured.
+- JSONB is PostgreSQL-specific, which raises the cost of switching to SQLite
+  (Decision 1).
+- A draft is mutable state next to otherwise immutable data. Commit must be atomic:
+  write the snapshot file and hash first, then record it.
+
+**Review status.** Chosen by the founder as proposed by the AI assistant. Founder
+reasoning to be added: ____. Not benchmarked.
+
+**Revisit when.** Autosave latency is noticeable, the draft limit is reached too
+often, or the database engine changes.
 
 ## Entities
 
 ```mermaid
 erDiagram
-    DATASETS ||--|| DATASET_FILES : "has one original"
+    DATASETS ||--o| DATASET_DRAFTS : "has while draft"
+    DATASETS ||--o| DATASET_SNAPSHOTS : "has once committed"
+    DATASETS |o--o{ DATASETS : "parent of"
     DATASETS ||--o{ COLUMNS : has
     DATASETS ||--o{ METRIC_DEFINITIONS : defines
     DATASETS ||--o{ QUALITY_RUNS : "checked by"
@@ -85,21 +116,35 @@ erDiagram
         uuid id PK
         string name
         string owner_id "fixed local value in MVP"
+        string source_type "file_upload, pasted_text, manual_entry"
+        string status "draft or committed"
+        uuid derived_from_dataset_id FK "optional parent"
         timestamp created_at
     }
-    DATASET_FILES {
+    DATASET_DRAFTS {
+        uuid dataset_id PK
+        json content "columns and rows, JSONB"
+        int revision
+        timestamp updated_at
+    }
+    DATASET_SNAPSHOTS {
         uuid id PK
         uuid dataset_id FK
-        string original_path "read-only"
+        string snapshot_path "read-only"
+        string format
         string content_hash
         int size_bytes
         int row_count
+        string source_filename "optional"
+        timestamp committed_at
     }
     COLUMNS {
         uuid id PK
         uuid dataset_id FK
         string name
-        string inferred_type
+        string declared_type "entered data"
+        string inferred_type "files"
+        string type_source "declared or inferred"
     }
     METRIC_DEFINITIONS {
         uuid id PK
@@ -111,7 +156,7 @@ erDiagram
     QUALITY_RUNS {
         uuid id PK
         uuid dataset_id FK
-        int based_on_sequence_no "0 means the original"
+        int based_on_sequence_no "0 means the snapshot"
         string rules_version
         string status
         timestamp started_at
@@ -145,7 +190,7 @@ erDiagram
         uuid quality_run_id FK
         uuid metric_id FK
         json layer_a_exact
-        json layer_b_range_under_rules
+        json layer_b_range_under_rules "separate scenarios"
         json layer_c_not_determinable
         timestamp created_at
     }
@@ -153,14 +198,20 @@ erDiagram
 
 ## Notes
 
+- Quality runs, operations and impact reports exist only for committed datasets.
+- `COLUMNS` rows are created at commit. While a dataset is a draft, its columns
+  live inside the draft document.
 - Before/after comparison = two quality runs with the same `rules_version`,
-  one on the original (`based_on_sequence_no = 0`) and one after approved operations.
-- The current dataset is derived from the original plus approved operations in
-  `sequence_no` order. Row data itself is not stored in PostgreSQL.
+  one on the snapshot (`based_on_sequence_no = 0`) and one after approved operations.
+- The current dataset is derived from the committed snapshot plus approved
+  operations in `sequence_no` order. Committed row data is not stored in PostgreSQL;
+  only drafts are (Decision 3).
 - Column types, indexes and constraints are decided in Phase 1 with migrations.
 
 ## Open questions
 
 - Undo when a later operation depends on the undone one: block, or replay and warn?
-- Whether PostgreSQL-specific types (for example JSONB) are used, which affects
-  how easy a later switch to another database would be.
+- What happens to draft content after commit (kept until the user discards it, or
+  cleared after the snapshot hash is verified), and the confirmation needed to
+  discard a draft.
+- Whether other PostgreSQL-specific types are used beyond JSONB.
