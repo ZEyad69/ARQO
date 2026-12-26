@@ -57,4 +57,12 @@ A complete contributor installation and test procedure will be added once the ap
 - Require explicit human approval for cleaning operations.
 - Keep calculations reproducible and explainable.
 
+## Licensing of contributions
+
+Code contributions are currently accepted only for the Apache-2.0-licensed Core Engine under `core/`. By intentionally submitting a contribution for inclusion in that work, you agree that it is offered under Apache License 2.0 unless a separate written agreement applies.
+
+Do not submit proprietary commercial-product code, confidential material, private datasets, or material you do not have the right to license. Contributions to components outside `core/` are not accepted under this policy.
+
+See [docs/licensing.md](docs/licensing.md).
+
 By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
