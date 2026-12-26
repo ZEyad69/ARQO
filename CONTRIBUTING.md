@@ -31,6 +31,14 @@ Please open an issue before starting substantial implementation work. This helps
 5. Explain what you changed, why, and how you checked it.
 6. Do not claim that unimplemented functionality is available.
 
+## Licensing of contributions
+
+Code contributions are currently accepted only for the open-source Core Engine under `core/`. By submitting a contribution intended for that directory, you agree that it will be made available under Apache License 2.0, unless you and the maintainer have agreed otherwise in writing before submission.
+
+Do not submit code, assets, documentation, or other material that you do not have the right to license under Apache-2.0. Do not submit proprietary commercial-product code to this public repository.
+
+The commercial product and all files outside the explicitly licensed Core Engine scope remain proprietary unless a separate written license says otherwise. See [docs/licensing.md](docs/licensing.md).
+
 A complete contributor installation and test procedure will be added once the application foundation is runnable from a clean clone.
 
 ## Project principles
