@@ -1,22 +1,26 @@
 # ARQO
 
-**An independent software product by Zeyad Bakr**
+**An independent project by Zeyad Bakr**
 
-ARQO helps data analysts working with CSV and Excel files see which data
-problems affect the number they are about to report, and by how much, before
-they clean anything. It replaces a single quality score and guesswork.
+ARQO is an early-stage project exploring how data analysts can understand the effect of data-quality issues on reported metrics before changing their data.
 
-## Vision
+The intended workflow is:
 
-Help users understand their data, identify quality issues, evaluate possible
-improvements, and make informed decisions with transparency and human oversight.
+1. Import tabular data from CSV or Excel.
+2. Inspect data-quality findings with row-level evidence.
+3. Select a metric and understand how identified issues affect it.
+4. Review proposed cleaning operations and approve or reject them.
+5. Export the resulting data and an auditable report.
 
-## Current Status
+> **Project status:** ARQO is in the design and early development stage. The repository currently contains product, requirements, architecture, database, and environment documentation. The product features described above are goals, not implemented capabilities. Do not use ARQO for production data or business decisions.
 
-Early development stage - Phase 0 (environment, discovery and design documents)
-is being closed.
+## Design principles
 
-No product features have been implemented yet.
+- Evidence-based data-quality findings.
+- Transparent calculations and stated assumptions.
+- Human approval before changing committed data.
+- Reproducible results and an auditable operation history.
+- Clear distinction between exact calculations, scenario-based ranges, and unknowns.
 
 ## Documentation
 
@@ -26,15 +30,17 @@ No product features have been implemented yet.
 - [Architecture](docs/architecture.md)
 - [Database design](docs/database.md)
 
-## Development Philosophy
+## Getting involved
 
-- Evidence-based decisions.
-- Transparent data quality assessments.
-- Human review and approval.
-- Clear explanations of methods and limitations.
+ARQO is not yet ready for external code contributions because its application skeleton and reproducible development setup are still being built. At this stage, feedback on the documentation and product direction is welcome.
+
+Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. See the [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
+
+## License
+
+A license has not yet been selected. Until a license file is added, all rights are reserved by the copyright holder. Do not assume that the code may be copied, modified, redistributed, or used commercially.
 
 ## Creator
 
-**Zeyad Bakr**
-
+**Zeyad Bakr**  
 [GitHub Profile](https://github.com/ZEyad69)
