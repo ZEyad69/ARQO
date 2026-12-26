@@ -39,6 +39,14 @@ Do not submit code, assets, documentation, or other material that you do not hav
 
 The commercial product and all files outside the explicitly licensed Core Engine scope remain proprietary unless a separate written license says otherwise. See [docs/licensing.md](docs/licensing.md).
 
+## Licensing of contributions
+
+This public repository accepts code contributions only for the Apache-2.0-licensed Core Engine under `core/`. By intentionally submitting a contribution for inclusion in that work, you agree that the contribution is offered under Apache License 2.0, unless a separate written agreement applies.
+
+Do not submit proprietary commercial-product code, confidential material, private datasets, or material you do not have the right to license. Contributions to components outside `core/` are not accepted under this policy.
+
+See [docs/licensing.md](docs/licensing.md).
+
 A complete contributor installation and test procedure will be added once the application foundation is runnable from a clean clone.
 
 ## Project principles
