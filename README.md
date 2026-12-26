@@ -36,9 +36,15 @@ ARQO is not yet ready for external code contributions because its application sk
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening an issue or pull request. See the [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md).
 
-## License
+## Open-source core and commercial product
 
-A license has not yet been selected. Until a license file is added, all rights are reserved by the copyright holder. Do not assume that the code may be copied, modified, redistributed, or used commercially.
+ARQO is planned as a source-available repository containing a separately licensed open-source core and proprietary commercial components.
+
+- **Core Engine:** the files placed under [`core/`](core/README.md) are licensed under [Apache License 2.0](core/LICENSE).
+- **Commercial product:** application UI, hosted services, paid features, deployment assets, and any other files not explicitly included in the Core Engine remain proprietary and are not licensed for reuse by this repository.
+- **Scope matters:** the Apache license applies only to the Core Engine files identified by the licensing policy. It does not grant rights to the ARQO name, logos, trademarks, or proprietary product components.
+
+Read the [licensing policy](docs/licensing.md) before using or contributing to the repository. The Core Engine is currently a scaffold/documentation boundary; no production-ready engine implementation is available yet.
 
 ## Creator
 
