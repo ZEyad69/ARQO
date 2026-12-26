@@ -1,7 +1,6 @@
 # Development Environment
 
-Versions below were verified by running the tool on the development machine
-(Windows 11 Pro, 31.8 GB RAM). Dates are given where they differ.
+This document records the development environment and the current verification status. Versions are specific to the maintainer's machine and are not yet a supported installation specification for contributors.
 
 | Tool | Version |
 |---|---|
@@ -16,46 +15,47 @@ Versions below were verified by running the tool on the development machine
 | Docker Compose | v5.7.1 |
 | PostgreSQL (Docker image `postgres:18`) | 18.7 (verified 2026-12-01) |
 
-Python library versions are not listed here. They are pinned by `uv.lock` once
-the backend project is initialized.
+Python library versions are not listed here. They are intended to be pinned by `uv.lock` once the backend project is initialized.
+
+## Repository
+
+- **Visibility:** public.
+- **Default branch:** `main`.
+- **Repository layout:** intended single monorepo.
+- **Development setup:** still being established; there is not yet a complete contributor installation guide or runnable application.
 
 ## Decisions
 
-- **Repository layout:** a single monorepo at `C:\dev\arqo`.
-- **Repository visibility:** private for now; it will be reviewed (full Git history) before any change to public.
-- **Default branch:** `main`.
-- **Python:** 3.14.7 for ARQO, in an isolated virtual environment (3.15.0 is also installed and left unchanged).
-- **Docker Desktop:** starts automatically with Windows.
-- **Database runtime (development):** PostgreSQL in Docker. See `database.md`.
-- **Compose file:** `compose.yaml` at the repository root. Named volume, port bound
-  to 127.0.0.1 only, password read from the git-ignored `.env`
-  (`.env.example` is committed). PostgreSQL 18 mounts its volume at
-  `/var/lib/postgresql` (changed from `/var/lib/postgresql/data` in earlier versions).
+- **Python:** 3.14.7 was used for environment experiments in an isolated virtual environment.
+- **Docker Desktop:** used for local PostgreSQL development.
+- **Database runtime (development):** PostgreSQL in Docker. See [database.md](database.md).
+- **Compose file:** the development notes describe a `compose.yaml` at the repository root. Verify that it is present on the current branch before relying on these instructions.
+- **Secrets:** real datasets, secrets, and `.env` files must never be committed. Only synthetic data is allowed in test fixtures.
 
 ## Verification status
 
-**Verified**
-- 2026-11-29: uv 0.13.10 with Python 3.14.7 creates an isolated environment and
-  installs pandas and numpy, which import and run (tested in a temporary folder
-  outside the repository).
-- 2026-12-01: PostgreSQL 18.7 runs from `compose.yaml`, reports healthy, and
-  publishes 127.0.0.1:55432.
-- 2026-12-01: data written to the database survives `docker compose down` and
-  `docker compose up` (volume persistence). Not tested: Windows or Docker Desktop
-  restart.
-- 2026-12-01 (temporary folder, outside the repository): FastAPI, Pydantic,
-  SQLAlchemy, Alembic, psycopg, pandas and pyarrow install and import on
-  Python 3.14.7. From Python, a connection through 127.0.0.1:55432 with the
-  correct password succeeds, and a connection with a wrong password is rejected.
-  A pyarrow Parquet write and read of a small integer column returns equal data.
+**Verified during environment experiments**
+- uv 0.13.10 with Python 3.14.7 created an isolated environment and installed pandas and numpy; both imported and ran in a temporary folder outside the repository.
+- PostgreSQL 18.7 ran from the development Compose configuration, reported healthy, and published 127.0.0.1:55432.
+- Data written to the database survived `docker compose down` and `docker compose up`. Restart persistence across Windows or Docker Desktop restarts was not tested.
+- FastAPI, Pydantic, SQLAlchemy, Alembic, psycopg, pandas, and pyarrow installed and imported in a temporary folder. A local PostgreSQL connection succeeded with the correct password and was rejected with an incorrect password.
+- A small integer-column Parquet write/read round trip returned equal data.
 
 **Not yet verified**
-- FastAPI and Alembic were imported but not exercised (no running app, no
-  migration run). pytest was installed but not run.
-- Parquet behavior with large files, missing values and Arabic text.
+- A running FastAPI application or Alembic migration.
+- A project-level dependency lockfile and reproducible setup from a clean clone.
+- pytest execution and automated test coverage.
+- Parquet behavior with large files, missing values, and Arabic text.
 - Persistence after a Windows or Docker Desktop restart.
+- A complete end-to-end application workflow.
 
-## Rules
+## Contributor setup
 
-- Real datasets, secrets and `.env` files must never be committed.
-- Only synthetic data is allowed in `tests/fixtures/`.
+There is currently no supported end-to-end setup procedure. The versions above describe the maintainer's experiments, not a guarantee that a fresh clone can be run by another contributor. A verified setup guide will be added with the first runnable application foundation.
+
+## Security and data handling
+
+- Never commit credentials, API keys, personal data, or private datasets.
+- Use synthetic fixtures for tests and examples.
+- Keep local environment files out of version control.
+- Report suspected vulnerabilities privately using GitHub's **Report a vulnerability** feature when it is enabled for the repository.
