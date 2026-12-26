@@ -1,0 +1,44 @@
+# Contributing to ARQO
+
+Thank you for your interest in ARQO.
+
+## Current contribution stage
+
+ARQO is in early development. Its repository currently focuses on product discovery, requirements, architecture, and database design. There is not yet a stable application interface or a verified clean-clone setup.
+
+At this stage, the most useful contributions are:
+
+- Clear, actionable feedback on the documentation.
+- Identifying ambiguous or contradictory requirements.
+- Reproducible examples using synthetic datasets.
+- Suggestions supported by a concrete use case.
+
+Please open an issue before starting substantial implementation work. This helps avoid work that conflicts with the project's current design.
+
+## Before opening an issue
+
+- Search existing issues to avoid duplicates.
+- Describe the problem or proposal and why it matters.
+- Include a minimal reproducible example where relevant.
+- Use synthetic data only. Never upload private, personal, or confidential datasets.
+
+## Pull requests
+
+1. Discuss significant changes in an issue first.
+2. Keep each pull request focused on one change.
+3. Update relevant documentation when behavior or design changes.
+4. Add or update tests when executable code and test infrastructure are available.
+5. Explain what you changed, why, and how you checked it.
+6. Do not claim that unimplemented functionality is available.
+
+A complete contributor installation and test procedure will be added once the application foundation is runnable from a clean clone.
+
+## Project principles
+
+- Prefer evidence over unsupported claims.
+- Make assumptions and limitations explicit.
+- Preserve original committed data.
+- Require explicit human approval for cleaning operations.
+- Keep calculations reproducible and explainable.
+
+By participating, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
